@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { cardioSessions, fatigueSessions } from '../data/cardioSessions';
 
 export default function CardioZonesScreen() {
   const navigation = useNavigation();
   const [age, setAge] = useState('44');
   const [restingHR, setRestingHR] = useState('70');
-  const [selectedCardio, setSelectedCardio] = useState(null);
 
   const ageVal = parseInt(age, 10) || 44;
   const calcMaxHR = () => 220 - ageVal;
@@ -37,96 +35,11 @@ export default function CardioZonesScreen() {
     { percent: 100, label: 'Maximum Heart Rate' }
   ];
 
-  const [fatigueIndex, setFatigueIndex] = useState(0);
-
-  const generateRandomCardio = () => {
-    const isTired = window.confirm("Êtes-vous particulièrement fatigué aujourd'hui ?\n\n(OK = Oui, Annuler = Non)");
-    
-    if (isTired) {
-      const keys = ['A', 'B'];
-      const key = keys[fatigueIndex % 2];
-      const session = fatigueSessions[key];
-      setSelectedCardio({
-        name: session.name,
-        protocol: session.protocol,
-        duration: session.duration,
-        note: session.advantage,
-        isFatigue: true
-      });
-      setFatigueIndex(fatigueIndex + 1);
-    } else {
-      const randomIndex = Math.floor(Math.random() * cardioSessions.length);
-      const session = cardioSessions[randomIndex];
-      setSelectedCardio({
-        name: session.name,
-        protocol: session.protocol,
-        duration: session.duration,
-        note: session.goal,
-        isFatigue: false
-      });
-    }
-  };
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={styles.header}>
         <Text style={styles.title}>Cardio Zones (Karvonen)</Text>
       </View>
-
-      <TouchableOpacity style={styles.randomBtn} onPress={generateRandomCardio}>
-        <Text style={styles.randomBtnTxt}>🎲 GÉNÉRER UN CARDIO ALÉATOIRE</Text>
-      </TouchableOpacity>
-
-      {selectedCardio && (
-        <View style={styles.cardioCard}>
-          <Text style={styles.cardioName}>{selectedCardio.name}</Text>
-          <Text style={styles.cardioProtocol}>{selectedCardio.protocol}</Text>
-          <Text style={styles.cardioDuration}>⏱ {selectedCardio.duration}</Text>
-          <Text style={styles.cardioNote}>{selectedCardio.isFatigue ? "💡 " : "🎯 "}{selectedCardio.note}</Text>
-          <View style={styles.cardioZonesMini}>
-            <Text style={styles.cardioZonesMiniTitle}>
-              ❤️ Vos Zones (Âge: {ageVal} • Repos: {restHR} BPM • Max: {maxHR} BPM) :
-            </Text>
-            <Text style={styles.cardioZonesMiniTxt}>
-              50%: {getKarvonen(50)} BPM • 60%: {getKarvonen(60)} BPM • 70%: {getKarvonen(70)} BPM • 80%: {getKarvonen(80)} BPM • 90%: {getKarvonen(90)} BPM
-            </Text>
-          </View>
-          
-          <TouchableOpacity 
-            style={[styles.randomBtn, { backgroundColor: '#1b2a47', marginTop: 15, marginBottom: 0, padding: 15 }]} 
-            onPress={() => {
-              const zonesSummary = zones
-                .map(z => `${z.percent}% (${z.label}): ${getKarvonen(z.percent)} BPM`)
-                .join(' | ');
-              navigation.navigate('ActiveWorkout', { 
-                workoutName: 'Cardio: ' + selectedCardio.name,
-                exercises: [{
-                  id: Date.now().toString(),
-                  name: selectedCardio.name,
-                  type: 'time',
-                  durationSeconds: 15 * 60, // Default to 15 mins
-                  restTime: 0,
-                  completed: false,
-                  protocol: selectedCardio.protocol,
-                  cardioInfo: {
-                    age: ageVal,
-                    restingHR: restHR,
-                    maxHR,
-                    zones: zones.map(z => ({
-                      percent: z.percent,
-                      label: z.label,
-                      bpm: getKarvonen(z.percent)
-                    }))
-                  },
-                  notes: `${selectedCardio.protocol}\nZones (Âge ${ageVal}, Repos ${restHR} BPM, Max ${maxHR} BPM) : ${zonesSummary}`
-                }]
-              });
-            }}
-          >
-            <Text style={[styles.randomBtnTxt, { fontSize: 18 }]}>▶ DÉMARRER CE CARDIO</Text>
-          </TouchableOpacity>
-        </View>
-      )}
 
       <View style={styles.inputCard}>
         <View style={styles.row}>
