@@ -5,59 +5,12 @@ import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import { getTemplates, getHistory, clearHistory as dbClearHistory, deleteHistoryItem } from '../services/db';
 import { exportHistoryToJson } from '../services/exportHistory';
-import { cardioSessions, fatigueSessions } from '../data/cardioSessions';
 
 export default function HomeScreen() {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const [savedWorkouts, setSavedWorkouts] = useState([]);
   const [history, setHistory] = useState([]);
-  const [selectedCardio, setSelectedCardio] = useState(null);
-  const [fatigueIndex, setFatigueIndex] = useState(0);
-
-  const defaultAge = 44;
-  const defaultRestingHR = 70;
-  const defaultMaxHR = 220 - defaultAge;
-  const getKarvonen = (percent) => Math.round(((defaultMaxHR - defaultRestingHR) * (percent / 100)) + defaultRestingHR);
-  const zones = [
-    { percent: 50, label: 'Warm Up / Recovery' },
-    { percent: 60, label: 'Fat Burn' },
-    { percent: 70, label: 'Aerobic Zone (Endurance)' },
-    { percent: 80, label: 'Anaerobic Zone (Resistance)' },
-    { percent: 90, label: 'VO2 Max (Maximum Effort)' },
-    { percent: 100, label: 'Maximum Heart Rate' }
-  ];
-
-  const generateRandomCardio = () => {
-    const isTired =
-      typeof window !== 'undefined' && window.confirm
-        ? window.confirm("Êtes-vous particulièrement fatigué aujourd'hui ?\n\n(OK = Oui, Annuler = Non)")
-        : false;
-
-    if (isTired) {
-      const keys = ['A', 'B'];
-      const key = keys[fatigueIndex % 2];
-      const session = fatigueSessions[key];
-      setSelectedCardio({
-        name: session.name,
-        protocol: session.protocol,
-        duration: session.duration,
-        note: session.advantage,
-        isFatigue: true
-      });
-      setFatigueIndex(fatigueIndex + 1);
-    } else {
-      const randomIndex = Math.floor(Math.random() * cardioSessions.length);
-      const session = cardioSessions[randomIndex];
-      setSelectedCardio({
-        name: session.name,
-        protocol: session.protocol,
-        duration: session.duration,
-        note: session.goal,
-        isFatigue: false
-      });
-    }
-  };
 
   useEffect(() => {
     if (isFocused) {
@@ -130,60 +83,10 @@ export default function HomeScreen() {
       </TouchableOpacity>
 
       <TouchableOpacity 
-        style={[styles.startBtn, { backgroundColor: '#4caf50', marginBottom: selectedCardio ? 12 : 30 }]} 
-        onPress={generateRandomCardio}>
+        style={[styles.startBtn, { backgroundColor: '#4caf50', marginBottom: 30 }]} 
+        onPress={() => navigation.navigate('RandomCardio')}>
         <Text style={[styles.startBtnTxt, {fontSize: 16}]}>🎲 GÉNÉRER UN CARDIO ALÉATOIRE</Text>
       </TouchableOpacity>
-
-      {selectedCardio && (
-        <View style={styles.cardioCard}>
-          <Text style={styles.cardioName}>{selectedCardio.name}</Text>
-          <Text style={styles.cardioProtocol}>{selectedCardio.protocol}</Text>
-          <Text style={styles.cardioDuration}>⏱ {selectedCardio.duration}</Text>
-          <Text style={styles.cardioNote}>{selectedCardio.isFatigue ? "💡 " : "🎯 "}{selectedCardio.note}</Text>
-          <View style={styles.cardioZonesMini}>
-            <Text style={styles.cardioZonesMiniTitle}>
-              ❤️ Vos Zones (Âge: {defaultAge} • Repos: {defaultRestingHR} BPM • Max: {defaultMaxHR} BPM) :
-            </Text>
-            <Text style={styles.cardioZonesMiniTxt}>
-              50%: {getKarvonen(50)} BPM • 60%: {getKarvonen(60)} BPM • 70%: {getKarvonen(70)} BPM • 80%: {getKarvonen(80)} BPM • 90%: {getKarvonen(90)} BPM
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={[styles.startBtn, { backgroundColor: '#1b2a47', marginTop: 12 }]}
-            onPress={() => {
-              const zonesSummary = zones
-                .map(z => `${z.percent}% (${z.label}): ${getKarvonen(z.percent)} BPM`)
-                .join(' | ');
-              navigation.navigate('ActiveWorkout', {
-                workoutName: 'Cardio: ' + selectedCardio.name,
-                exercises: [{
-                  id: Date.now().toString(),
-                  name: selectedCardio.name,
-                  type: 'time',
-                  durationSeconds: 15 * 60,
-                  restTime: 0,
-                  completed: false,
-                  protocol: selectedCardio.protocol,
-                  cardioInfo: {
-                    age: defaultAge,
-                    restingHR: defaultRestingHR,
-                    maxHR: defaultMaxHR,
-                    zones: zones.map(z => ({
-                      percent: z.percent,
-                      label: z.label,
-                      bpm: getKarvonen(z.percent)
-                    }))
-                  },
-                  notes: `${selectedCardio.protocol}\nZones (Âge ${defaultAge}, Repos ${defaultRestingHR} BPM, Max ${defaultMaxHR} BPM) : ${zonesSummary}`
-                }]
-              });
-            }}
-          >
-            <Text style={styles.startBtnTxt}>▶ DÉMARRER CE CARDIO</Text>
-          </TouchableOpacity>
-        </View>
-      )}
 
       <Text style={styles.sectionTitle}>Saved Workouts</Text>
       {savedWorkouts.length === 0 && <Text style={{marginBottom: 20, fontStyle: 'italic'}}>No saved workouts yet.</Text>}
