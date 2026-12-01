@@ -87,9 +87,20 @@ export default function RandomCardioScreen() {
 
       {selectedCardio && (
         <View style={styles.cardioCard}>
-          <Text style={styles.cardioBadge}>
-            {selectedCardio.isFatigue ? '😴 Séance adaptée (Fatigue)' : '💪 Séance normale (10 choix)'}
-          </Text>
+          <View style={styles.cardioTopRow}>
+            <Text style={styles.cardioBadge}>
+              {selectedCardio.isFatigue ? '😴 Séance adaptée (Fatigue)' : '💪 Séance normale (10 choix)'}
+            </Text>
+            <TouchableOpacity
+              style={styles.clearBtn}
+              onPress={() => {
+                setSelectedCardio(null);
+                setIsTiredAnswer(null);
+              }}
+            >
+              <Text style={styles.clearBtnTxt}>🗑️ Effacer</Text>
+            </TouchableOpacity>
+          </View>
           <Text style={styles.cardioName}>{selectedCardio.name}</Text>
           <Text style={styles.cardioProtocol}>{selectedCardio.protocol}</Text>
           <Text style={styles.cardioDuration}>⏱ {selectedCardio.duration}</Text>
@@ -165,7 +176,10 @@ const styles = StyleSheet.create({
   answerBtnSelected: { borderColor: '#1b2a47' },
   answerBtnTxt: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
   cardioCard: { backgroundColor: '#e6f7f6', padding: 16, borderRadius: 14, marginBottom: 18, borderWidth: 2, borderColor: '#0bc0af' },
-  cardioBadge: { fontSize: 12, fontWeight: 'bold', color: '#0bc0af', marginBottom: 6 },
+  cardioTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  cardioBadge: { fontSize: 12, fontWeight: 'bold', color: '#0bc0af', flex: 1 },
+  clearBtn: { backgroundColor: '#ffebee', paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#ef9a9a' },
+  clearBtnTxt: { color: '#c62828', fontSize: 12, fontWeight: 'bold' },
   cardioName: { fontSize: 18, fontWeight: 'bold', color: '#1b2a47', marginBottom: 6 },
   cardioProtocol: { fontSize: 15, color: '#333', marginBottom: 6, fontStyle: 'italic' },
   cardioDuration: { fontSize: 15, fontWeight: 'bold', color: '#e91e63', marginBottom: 6 },
