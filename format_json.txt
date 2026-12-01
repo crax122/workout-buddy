@@ -1,0 +1,47 @@
+{
+  "exportDate": "2026-11-28",
+  "unit": "lbs",
+  "workouts": [
+    {
+      "date": "2026-11-28",
+      "routine": "Séance A",
+      "exercises": [
+        {
+          "name": "Bench Press (Haltères)",
+          "sets": [
+            { "type": "warmup", "weight": 35, "reps": 15 },
+            { "type": "working", "weight": 65, "reps": 6, "rir": 1 },
+            { "type": "working", "weight": 65, "reps": 5, "rir": 1 },
+            {
+              "type": "dropset",
+              "drops": [
+                { "weight": 65, "reps": 5 },
+                { "weight": 55, "reps": 5 },
+                { "weight": 45, "reps": 6 },
+                { "weight": 35, "reps": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lat Pulldown",
+          "sets": [
+            { "type": "warmup", "weight": 70, "reps": 15 },
+            { "type": "working", "weight": 120, "reps": 10 },
+            { "type": "working", "weight": 120, "reps": 10 },
+            {
+              "type": "rest_pause",
+              "weight": 120,
+              "miniSets": [8, 4, 3]
+            }
+          ]
+        }
+      ],
+      "cardio": {
+        "machine": "Stairmaster",
+        "durationMinutes": 15,
+        "rpe": 6.5
+      }
+    }
+  ]
+}

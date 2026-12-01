@@ -4,6 +4,7 @@ import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import { getTemplates, getHistory, clearHistory as dbClearHistory, deleteHistoryItem } from '../services/db';
+import { exportHistoryToJson } from '../services/exportHistory';
 
 export default function HomeScreen() {
   const navigation = useNavigation();
@@ -104,9 +105,22 @@ export default function HomeScreen() {
       <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10}}>
         <Text style={[styles.sectionTitle, {marginBottom: 0}]}>History</Text>
         {history.length > 0 && (
-          <TouchableOpacity onPress={clearHistory}>
-            <Text style={{color: '#ff4d4d', fontWeight: 'bold'}}>Clear</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <TouchableOpacity
+              style={{ backgroundColor: '#0bc0af', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8 }}
+              onPress={async () => {
+                const res = await exportHistoryToJson(history);
+                if (res.success && typeof window !== 'undefined' && window.alert) {
+                  window.alert(`Historique exporté (${res.filename})`);
+                }
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 13 }}>📥 Export JSON</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={clearHistory}>
+              <Text style={{color: '#ff4d4d', fontWeight: 'bold'}}>Clear</Text>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
       
