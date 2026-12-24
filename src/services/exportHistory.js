@@ -1,21 +1,53 @@
-import { Share } from 'react-native';
+import { Platform, Share } from 'react-native';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 
-const toIsoDate = (item) => {
+const formatLocalIsoDate = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const parseWeight = (value) => {
+  const normalized = String(value ?? '').trim().replace(',', '.');
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : 0;
+};
+
+const sanitizeFilenamePart = (value) => {
+  const slug = String(value || 'workout')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || 'workout';
+};
+
+export const toIsoDate = (item) => {
   if (item && item.id && /^\d{13}$/.test(String(item.id))) {
     const d = new Date(Number(item.id));
     if (!isNaN(d.getTime())) {
-      return d.toISOString().slice(0, 10);
+      return formatLocalIsoDate(d);
     }
   }
   if (item && item.date) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return item.date;
-    const parsed = new Date(item.date);
+    const raw = String(item.date).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const parsed = new Date(raw);
     if (!isNaN(parsed.getTime())) {
-      return parsed.toISOString().slice(0, 10);
+      return formatLocalIsoDate(parsed);
     }
-    return item.date;
+    return raw;
   }
-  return new Date().toISOString().slice(0, 10);
+  return formatLocalIsoDate(new Date());
+};
+
+export const buildWorkoutExportFilename = (item) => {
+  const dateStr = toIsoDate(item);
+  const routineSlug = sanitizeFilenamePart(item?.name);
+  return `workout-${routineSlug}-${dateStr}.json`;
 };
 
 const formatExportSet = (set) => {
@@ -24,7 +56,7 @@ const formatExportSet = (set) => {
     return {
       type: 'dropset',
       drops: set.drops.map(d => ({
-        weight: Number(d.weight) || 0,
+        weight: parseWeight(d.weight),
         reps: parseInt(d.reps, 10) || 0
       }))
     };
@@ -32,19 +64,19 @@ const formatExportSet = (set) => {
   if (set.isRestPause && Array.isArray(set.segments) && set.segments.length > 0) {
     return {
       type: 'rest_pause',
-      weight: Number(set.weight) || 0,
+      weight: parseWeight(set.weight),
       miniSets: set.segments.map(seg => parseInt(seg.reps, 10) || 0)
     };
   }
   return {
     type: 'working',
-    weight: Number(set.weight) || 0,
+    weight: parseWeight(set.weight),
     reps: parseInt(set.reps, 10) || 0
   };
 };
 
 export const buildHistoryExportJson = (history = []) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatLocalIsoDate(new Date());
 
   const workouts = (history || []).map(item => {
     const isCardioWorkout = typeof item?.name === 'string' && item.name.startsWith('Cardio:');
@@ -102,14 +134,18 @@ export const buildHistoryExportJson = (history = []) => {
   };
 };
 
-export const exportHistoryToJson = async (history = []) => {
+export const exportHistoryToJson = async (history = [], options = {}) => {
   const payload = buildHistoryExportJson(history);
   const jsonString = JSON.stringify(payload, null, 2);
-  const filename = `workout-history-${payload.exportDate}.json`;
+  const filename = options.filename || `workout-history-${payload.exportDate}.json`;
 
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (
+    Platform.OS === 'web' &&
+    typeof document !== 'undefined' &&
+    typeof document.createElement === 'function'
+  ) {
     try {
-      const blob = new Blob([jsonString], { type: 'application/json' });
+      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -118,10 +154,29 @@ export const exportHistoryToJson = async (history = []) => {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return { success: true, filename, jsonString };
+      return { success: true, filename, jsonString, method: 'download' };
     } catch (e) {
       console.error('Web JSON export error:', e);
+      return { success: false, error: e };
     }
+  }
+
+  try {
+    const file = new File(Paths.cache, filename);
+    file.create({ overwrite: true });
+    file.write(jsonString, { encoding: 'utf8' });
+
+    const canShareFile = await Sharing.isAvailableAsync();
+    if (canShareFile) {
+      await Sharing.shareAsync(file.uri, {
+        mimeType: 'application/json',
+        UTI: 'public.json',
+        dialogTitle: filename
+      });
+      return { success: true, filename, jsonString, fileUri: file.uri, method: 'file-share' };
+    }
+  } catch (e) {
+    console.error('Native file JSON export error:', e);
   }
 
   try {
@@ -129,7 +184,7 @@ export const exportHistoryToJson = async (history = []) => {
       message: jsonString,
       title: filename
     });
-    return { success: true, filename, jsonString };
+    return { success: true, filename, jsonString, method: 'share' };
   } catch (e) {
     console.error('Native share JSON export error:', e);
     return { success: false, error: e };

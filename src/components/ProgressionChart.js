@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Line, Polyline, Circle, Text as SvgText, Rect } from 'react-native-svg';
 
 const METRICS = [
-  { key: 'best1RM', label: '1RM est.', unit: 'kg' },
-  { key: 'maxWeight', label: 'Poids', unit: 'kg' },
+  { key: 'best1RM', label: '1RM est.', unit: 'lbs' },
+  { key: 'maxWeight', label: 'Poids', unit: 'lbs' },
   { key: 'totalReps', label: 'Reps', unit: '' },
-  { key: 'totalVolume', label: 'Volume', unit: 'kg' }
+  { key: 'totalVolume', label: 'Volume', unit: 'lbs' }
 ];
 
 export default function ProgressionChart({ exercise }) {
@@ -83,7 +83,7 @@ export default function ProgressionChart({ exercise }) {
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <Text style={styles.chartTitle}>
-          📊 Graphique ({activeMetric.label})
+          📊 Graphique ({activeMetric.label}{activeMetric.unit ? ` • ${activeMetric.unit}` : ''})
         </Text>
         {!isTime && (
           <View style={styles.metricToggle}>

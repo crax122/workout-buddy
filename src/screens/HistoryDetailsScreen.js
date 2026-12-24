@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { deleteHistoryItem, updateHistoryItem } from '../services/db';
+import { exportHistoryToJson, buildWorkoutExportFilename } from '../services/exportHistory';
 
 const formatRpChain = (segments) => {
   if (!Array.isArray(segments) || segments.length === 0) return '';
@@ -16,7 +17,7 @@ const formatRpChain = (segments) => {
 
 const formatDsChain = (drops) => {
   if (!Array.isArray(drops) || drops.length === 0) return '';
-  return drops.map(d => `${d.weight} kg x ${d.reps}`).join(' → ');
+  return drops.map(d => `${d.weight} lbs x ${d.reps}`).join(' → ');
 };
 
 export default function HistoryDetailsScreen() {
@@ -27,6 +28,33 @@ export default function HistoryDetailsScreen() {
   
   const [isEditing, setIsEditing] = useState(false);
   const [editedItem, setEditedItem] = useState(initialHistoryItem);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const showMessage = (title, message) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.alert) {
+      window.alert(message);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
+  const handleExportSingleWorkout = async () => {
+    if (isExporting || !editedItem) return;
+    setIsExporting(true);
+    try {
+      const filename = buildWorkoutExportFilename(editedItem);
+      const res = await exportHistoryToJson([editedItem], { filename });
+      if (res.success) {
+        if (res.method === 'download') {
+          showMessage('Export JSON', `Entraînement exporté (${res.filename})`);
+        }
+      } else {
+        showMessage('Erreur', "Erreur lors de l'export JSON.");
+      }
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   if (!editedItem) {
     return (
@@ -91,8 +119,18 @@ export default function HistoryDetailsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>{editedItem.name}</Text>
         <Text style={styles.date}>{editedItem.date}</Text>
-        <Text style={styles.volume}>Total Volume: {editedItem.volume} kg</Text>
+        <Text style={styles.volume}>Total Volume: {editedItem.volume} lbs</Text>
       </View>
+
+      <TouchableOpacity
+        style={[styles.exportBtn, isExporting && { opacity: 0.6 }]}
+        onPress={handleExportSingleWorkout}
+        disabled={isExporting}
+      >
+        <Text style={styles.exportBtnTxt}>
+          {isExporting ? '⏳ EXPORT EN COURS...' : '📥 EXPORT WORKOUT TO JSON'}
+        </Text>
+      </TouchableOpacity>
 
       <View style={styles.exercisesList}>
         <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15}}>
@@ -139,7 +177,7 @@ export default function HistoryDetailsScreen() {
                                 setEditedItem({ ...editedItem, exercises: newExercises });
                               }}
                             />
-                            <Text style={styles.setLabel}> kg</Text>
+                            <Text style={styles.setLabel}> lbs</Text>
                           </View>
                           {set.segments.map((seg, segIdx) => (
                             <View key={segIdx} style={[styles.editInputsRow, { marginTop: 4, flexWrap: 'wrap' }]}>
@@ -176,7 +214,7 @@ export default function HistoryDetailsScreen() {
                         </View>
                       ) : (
                         <Text style={styles.setDetail}>
-                          {set.weight} kg — {formatRpChain(set.segments)}
+                          {set.weight} lbs — {formatRpChain(set.segments)}
                         </Text>
                       )}
                     </View>
@@ -198,7 +236,7 @@ export default function HistoryDetailsScreen() {
                                   setEditedItem({ ...editedItem, exercises: newExercises });
                                 }}
                               />
-                              <Text style={styles.setLabel}> kg × </Text>
+                              <Text style={styles.setLabel}> lbs × </Text>
                               <TextInput
                                 style={styles.editInput}
                                 keyboardType="numeric"
@@ -234,7 +272,7 @@ export default function HistoryDetailsScreen() {
                               setEditedItem({...editedItem, exercises: newExercises});
                             }}
                           />
-                          <Text style={styles.setLabel}> kg x </Text>
+                          <Text style={styles.setLabel}> lbs x </Text>
                           <TextInput 
                             style={styles.editInput} 
                             keyboardType="numeric"
@@ -249,7 +287,7 @@ export default function HistoryDetailsScreen() {
                         </View>
                       ) : (
                         <Text style={styles.setDetail}>
-                          {set.weight} kg x {set.reps} reps
+                          {set.weight} lbs x {set.reps} reps
                         </Text>
                       )}
                     </View>
@@ -405,6 +443,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: 'bold', color: '#0bc0af', marginBottom: 6 },
   date: { fontSize: 15, color: '#666', marginBottom: 6 },
   volume: { fontSize: 17, fontWeight: 'bold', color: '#333' },
+  exportBtn: { backgroundColor: '#00796b', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center', marginBottom: 16 },
+  exportBtnTxt: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
   exercisesList: { marginBottom: 24 },
   sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#333' },
   editBtn: { backgroundColor: '#0bc0af', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },

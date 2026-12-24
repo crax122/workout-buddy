@@ -405,7 +405,7 @@ export default function ExerciseItem({
       });
     } else if (isDropSet) {
       const totalDropReps = drops.reduce((acc, d) => acc + (parseInt(d.reps) || 0), 0);
-      const summary = drops.map(d => `${d.weight} kg x ${d.reps}`).join(' → ');
+      const summary = drops.map(d => `${d.weight} lbs x ${d.reps}`).join(' → ');
       onLogSet({
         weight: String(drops[0]?.weight || weight || '0'),
         reps: String(totalDropReps),
@@ -480,7 +480,7 @@ export default function ExerciseItem({
       {isRestPause ? (
         <View style={styles.rpContainer}>
           <View style={[styles.inputGroup, { marginBottom: 14 }]}>
-            <Text style={styles.inputLabel}>WEIGHT (kg)</Text>
+            <Text style={styles.inputLabel}>WEIGHT (lbs)</Text>
             <View style={styles.stepper}>
               <TouchableOpacity onPress={() => adjustValue(setWeight, weight, -2.5)} style={styles.stepBtn}>
                 <Text style={styles.stepTxt}>-</Text>
@@ -659,7 +659,7 @@ export default function ExerciseItem({
         <>
           <View style={styles.inputsContainer}>
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>WEIGHT (kg)</Text>
+              <Text style={styles.inputLabel}>WEIGHT (lbs)</Text>
               <View style={styles.stepper}>
                 <TouchableOpacity onPress={() => adjustValue(setWeight, weight, -2.5)} style={styles.stepBtn}>
                   <Text style={styles.stepTxt}>-</Text>

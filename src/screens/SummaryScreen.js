@@ -72,7 +72,7 @@ export default function SummaryScreen() {
         </View>
 
         <View style={styles.details}>
-          <Text style={styles.detailText}>Volume: {totalVolume} kg</Text>
+          <Text style={styles.detailText}>Volume: {totalVolume} lbs</Text>
         </View>
 
         <TouchableOpacity style={styles.backBtn} onPress={handleBackToHome}>

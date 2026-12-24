@@ -25,6 +25,9 @@
     },
     "experiments": {
       "baseUrl": "/workout-buddy"
-    }
+    },
+    "plugins": [
+      "expo-sharing"
+    ]
   }
 }

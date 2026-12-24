@@ -21,8 +21,17 @@ if (fs.existsSync(indexPath)) {
 // 2. Alias previous bundle hashes to the current bundle so cached index.html on mobile devices still loads the latest code
 if (fs.existsSync(webJsDir)) {
   const files = fs.readdirSync(webJsDir).filter(f => f.startsWith('index-') && f.endsWith('.js'));
-  if (files.length > 0) {
-    const latestFile = path.join(webJsDir, files[0]);
+  let activeFile = null;
+  if (fs.existsSync(indexPath)) {
+    const html = fs.readFileSync(indexPath, 'utf8');
+    const match = html.match(/index-[a-f0-9]+\.js/);
+    if (match) {
+      const candidate = path.join(webJsDir, match[0]);
+      if (fs.existsSync(candidate)) activeFile = candidate;
+    }
+  }
+  const latestFile = activeFile || (files.length > 0 ? path.join(webJsDir, files[0]) : null);
+  if (latestFile) {
     const previousHashes = [
       'index-24330c0f64af7a98092d1fd49e70d2dc.js',
       'index-10d25a2e2ee7f28191eff1120f454fc6.js',
@@ -31,7 +40,8 @@ if (fs.existsSync(webJsDir)) {
       'index-b3c39ae342dd10727b8cdf13b314eaa7.js',
       'index-3db9231d81ea7f561a4dfa7a75c8bd7d.js',
       'index-3120acc27cf31168329d94dd5f019937.js',
-      'index-29f2e032b5159e2e458047366c8ff4fc.js'
+      'index-29f2e032b5159e2e458047366c8ff4fc.js',
+      'index-c98b85effd616813ad9e2c6eca6e789e.js'
     ];
     for (const prevName of previousHashes) {
       const dest = path.join(webJsDir, prevName);

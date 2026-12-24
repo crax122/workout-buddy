@@ -32,7 +32,7 @@ export const formatDropSetSegments = (segments) => {
     .map((seg, i) => {
       const hasW = seg.weight !== undefined && String(seg.weight).trim() !== '';
       if (hasW) {
-        return `${String(seg.weight).trim()} kg x ${seg.reps} reps`;
+        return `${String(seg.weight).trim()} lbs x ${seg.reps} reps`;
       }
       return i === 0
         ? `${seg.reps} reps`
@@ -534,14 +534,14 @@ export default function CreateWorkoutScreen() {
 
   const getSetWeightLabel = (ex, sIdx, fallbackWeight) => {
     const tw = Array.isArray(ex.targetWeights) ? ex.targetWeights[sIdx] : '';
-    if (tw !== undefined && String(tw).trim() !== '') return `${String(tw).trim()} kg`;
-    if (fallbackWeight !== undefined && String(fallbackWeight).trim() !== '') return `${String(fallbackWeight).trim()} kg`;
+    if (tw !== undefined && String(tw).trim() !== '') return `${String(tw).trim()} lbs`;
+    if (fallbackWeight !== undefined && String(fallbackWeight).trim() !== '') return `${String(fallbackWeight).trim()} lbs`;
     const prevSetW = Array.isArray(ex.previousLoggedSets) && ex.previousLoggedSets[sIdx]?.weight;
     if (prevSetW !== undefined && String(prevSetW).trim() !== '' && String(prevSetW) !== '0') {
-      return `${prevSetW} kg`;
+      return `${prevSetW} lbs`;
     }
     if (ex.lastWeight !== undefined && String(ex.lastWeight).trim() !== '' && String(ex.lastWeight) !== '0') {
-      return `${ex.lastWeight} kg`;
+      return `${ex.lastWeight} lbs`;
     }
     return '—';
   };
@@ -572,7 +572,7 @@ export default function CreateWorkoutScreen() {
           label: `Série ${i + 1} (Drop Set)`,
           reps: formatDropSetSegments(dsSegs),
           weight: dsSegs.some(d => d.weight && String(d.weight).trim() !== '')
-            ? dsSegs.map(d => (d.weight ? `${d.weight}kg` : '—')).join(' → ')
+            ? dsSegs.map(d => (d.weight ? `${d.weight} lbs` : '—')).join(' → ')
             : getSetWeightLabel(ex, i)
         });
       } else {
@@ -592,7 +592,7 @@ export default function CreateWorkoutScreen() {
       return `⏱ ${Math.floor((ex.durationSeconds || 0) / 60)}m ${(ex.durationSeconds || 0) % 60}s`;
     }
     if (ex.type === 'rest-pause') {
-      return `${formatRestPauseSegments(ex.restPauseSegments)}${ex.restPauseWeight ? ` (${ex.restPauseWeight}kg)` : ''}`;
+      return `${formatRestPauseSegments(ex.restPauseSegments)}${ex.restPauseWeight ? ` (${ex.restPauseWeight} lbs)` : ''}`;
     }
     if (ex.type === 'drop-set') {
       return formatDropSetSegments(ex.dropSetSegments);
@@ -719,7 +719,7 @@ export default function CreateWorkoutScreen() {
             />
             {parseSetsWithRestPause(newSetsInput).normalReps.length > 0 && (
               <View style={styles.setWeightsBox}>
-                <Text style={styles.label}>Poids par série (kg, optionnel) :</Text>
+                <Text style={styles.label}>Poids par série (lbs, optionnel) :</Text>
                 {parseSetsWithRestPause(newSetsInput).normalReps.map((repCount, sIdx) => (
                   <View key={sIdx} style={styles.setWeightRow}>
                     <Text style={styles.setWeightLabel}>Série {sIdx + 1} ({repCount} reps) :</Text>
@@ -731,7 +731,7 @@ export default function CreateWorkoutScreen() {
                       placeholderTextColor="#888"
                       keyboardType="numeric"
                     />
-                    <Text style={styles.setWeightUnit}>kg</Text>
+                    <Text style={styles.setWeightUnit}>lbs</Text>
                   </View>
                 ))}
               </View>
@@ -797,7 +797,7 @@ export default function CreateWorkoutScreen() {
                   </>
                 )}
 
-                <Text style={styles.label}>Poids pour toute la séquence Rest-Pause (kg, optionnel)</Text>
+                <Text style={styles.label}>Poids pour toute la séquence Rest-Pause (lbs, optionnel)</Text>
                 <TextInput
                   style={styles.input}
                   value={newRpWeightInput}
@@ -900,7 +900,7 @@ export default function CreateWorkoutScreen() {
                       )}
                     </View>
                     <View style={[styles.rpSegmentRow, { marginTop: 8, gap: 8 }]}>
-                      <Text style={styles.dsDropLabel}>Poids (kg) :</Text>
+                      <Text style={styles.dsDropLabel}>Poids (lbs) :</Text>
                       <TextInput
                         style={styles.rpSmallInput}
                         value={seg.weight !== undefined ? String(seg.weight) : ''}
@@ -968,7 +968,7 @@ export default function CreateWorkoutScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.label}>Poids pour toute la séquence Rest-Pause (kg, optionnel)</Text>
+            <Text style={styles.label}>Poids pour toute la séquence Rest-Pause (lbs, optionnel)</Text>
             <TextInput
               style={styles.input}
               value={newRpWeightInput}
@@ -1022,7 +1022,7 @@ export default function CreateWorkoutScreen() {
 
             <View style={styles.rpPreviewBox}>
               <Text style={styles.rpPreviewTxt}>
-                {newRpSetsInput || '2'} séries de rest-pause{newRpWeightInput.trim() !== '' ? ` @ ${newRpWeightInput.trim()} kg` : ''} = {newExerciseName || 'Exercice'} : {formatRestPauseSegments(rpSegments)}
+                {newRpSetsInput || '2'} séries de rest-pause{newRpWeightInput.trim() !== '' ? ` @ ${newRpWeightInput.trim()} lbs` : ''} = {newExerciseName || 'Exercice'} : {formatRestPauseSegments(rpSegments)}
               </Text>
             </View>
           </View>
@@ -1055,7 +1055,7 @@ export default function CreateWorkoutScreen() {
                 </View>
 
                 <View style={[styles.rpSegmentRow, { marginTop: 8, gap: 8 }]}>
-                  <Text style={styles.dsDropLabel}>Poids (kg) :</Text>
+                  <Text style={styles.dsDropLabel}>Poids (lbs) :</Text>
                   <TextInput
                     style={styles.rpSmallInput}
                     value={seg.weight !== undefined ? String(seg.weight) : ''}

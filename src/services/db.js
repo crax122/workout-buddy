@@ -11,15 +11,15 @@ export const formatSetSummary = (s) => {
     const chain = s.segments
       .map((seg, i) => (i < s.segments.length - 1 ? `${seg.reps} reps + ${seg.rest || 15}s repos` : `${seg.reps} reps`))
       .join(' + ');
-    return `${s.weight} kg (${chain})`;
+    return `${s.weight} lbs (${chain})`;
   }
   if (s.isDropSet && Array.isArray(s.drops) && s.drops.length > 0) {
     const chain = s.drops
-      .map(d => `${d.weight} kg x ${d.reps}`)
+      .map(d => `${d.weight} lbs x ${d.reps}`)
       .join(' → ');
     return `Drop Set (${chain})`;
   }
-  return `${s.weight} kg x ${s.reps}`;
+  return `${s.weight} lbs x ${s.reps}`;
 };
 
 export const formatPrevSets = (loggedSets) => {
@@ -280,14 +280,19 @@ export const enrichExercisesWithHistory = (exercises, history = [], workoutName 
         previousLoggedSets: safeLocalEntry.previousLoggedSets,
         matchedFromSameWorkout: Boolean(workoutScopedEntry),
         ...(safeLocalEntry.lastLoggedAt ? { lastLoggedAt: safeLocalEntry.lastLoggedAt } : {}),
-        prev: safeLocalEntry.prev,
+        prev: formatPrevSets(safeLocalEntry.previousLoggedSets),
         notes: resolvedNote,
         ...(resolvedNoteTime ? { noteUpdatedAt: resolvedNoteTime } : {})
       };
     }
 
+    const normalizedPrev = Array.isArray(ex.previousLoggedSets) && ex.previousLoggedSets.length > 0
+      ? formatPrevSets(ex.previousLoggedSets)
+      : (typeof ex.prev === 'string' ? ex.prev.replace(/(\d+(?:[.,]\d+)?)\s*kg\b/gi, '$1 lbs') : ex.prev);
+
     return {
       ...ex,
+      ...(normalizedPrev !== undefined ? { prev: normalizedPrev } : {}),
       notes: resolvedNote,
       ...(resolvedNoteTime ? { noteUpdatedAt: resolvedNoteTime } : {})
     };

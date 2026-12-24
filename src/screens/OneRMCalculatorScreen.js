@@ -35,7 +35,7 @@ export default function OneRMCalculatorScreen() {
       <View style={styles.inputCard}>
         <View style={styles.row}>
           <View style={styles.halfInput}>
-            <Text style={styles.label}>Weight Lifted</Text>
+            <Text style={styles.label}>Weight Lifted (lbs)</Text>
             <TextInput 
               style={styles.input} 
               value={weight} 
@@ -57,7 +57,7 @@ export default function OneRMCalculatorScreen() {
 
       <View style={styles.resultCard}>
         <Text style={styles.estimatedText}>Estimated 1RM</Text>
-        <Text style={styles.oneRMText}>{oneRM.toFixed(1)} <Text style={{fontSize: 24}}>kg/lbs</Text></Text>
+        <Text style={styles.oneRMText}>{oneRM.toFixed(1)} <Text style={{fontSize: 24}}>lbs</Text></Text>
       </View>
 
       <Text style={styles.sectionTitle}>Rep Max Estimates</Text>
@@ -65,7 +65,7 @@ export default function OneRMCalculatorScreen() {
         {rmList.map(rm => (
           <View key={rm} style={styles.tableRow}>
             <Text style={styles.tableCell}>{rm} RM</Text>
-            <Text style={styles.tableCellValue}>{getRM(rm).toFixed(1)}</Text>
+            <Text style={styles.tableCellValue}>{getRM(rm).toFixed(1)} lbs</Text>
           </View>
         ))}
       </View>

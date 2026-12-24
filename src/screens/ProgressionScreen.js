@@ -170,7 +170,7 @@ export default function ProgressionScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.manageTitle}>{hItem.date} • {hItem.name}</Text>
                     <Text style={styles.manageSub}>
-                      Vol: {hItem.volume || 0} kg • {(hItem.exercises || []).length} exercice(s)
+                      Vol: {hItem.volume || 0} lbs • {(hItem.exercises || []).length} exercice(s)
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -218,11 +218,11 @@ export default function ProgressionScreen() {
                 <View style={styles.recordsRow}>
                   <View style={styles.recordPill}>
                     <Text style={styles.recordLabel}>Max Poids</Text>
-                    <Text style={styles.recordVal}>{ex.bestWeight} kg</Text>
+                    <Text style={styles.recordVal}>{ex.bestWeight} lbs</Text>
                   </View>
                   <View style={styles.recordPill}>
                     <Text style={styles.recordLabel}>Meilleur 1RM</Text>
-                    <Text style={styles.recordVal}>{ex.best1RM} kg</Text>
+                    <Text style={styles.recordVal}>{ex.best1RM} lbs</Text>
                   </View>
                   <View style={styles.recordPill}>
                     <Text style={styles.recordLabel}>Max Reps</Text>
@@ -230,7 +230,7 @@ export default function ProgressionScreen() {
                   </View>
                   <View style={styles.recordPill}>
                     <Text style={styles.recordLabel}>Meilleur Vol.</Text>
-                    <Text style={styles.recordVal}>{ex.bestVolume} kg</Text>
+                    <Text style={styles.recordVal}>{ex.bestVolume} lbs</Text>
                   </View>
                 </View>
               )}
@@ -273,12 +273,12 @@ export default function ProgressionScreen() {
                             <Text style={styles.sessionSets}>{s.setsSummary}</Text>
                             <View style={styles.sessionBottom}>
                               <Text style={styles.sessionMetrics}>
-                                Max: {s.maxWeight} kg • Reps: {s.totalReps} • Vol: {s.totalVolume} kg • 1RM: {s.best1RM} kg
+                                Max: {s.maxWeight} lbs • Reps: {s.totalReps} • Vol: {s.totalVolume} lbs • 1RM: {s.best1RM} lbs
                               </Text>
                               <Text style={[styles.sessionDelta, { color: sMeta.color }]}>
                                 {s.status === 'first'
                                   ? '🆕 1ère séance'
-                                  : `${sMeta.label} (${formatSigned(s.weightDiff, ' kg')} poids, ${formatSigned(s.repsDiff, ' reps')}, ${formatSigned(s.oneRMDiff, ' kg')} 1RM)`}
+                                  : `${sMeta.label} (${formatSigned(s.weightDiff, ' lbs')} poids, ${formatSigned(s.repsDiff, ' reps')}, ${formatSigned(s.oneRMDiff, ' lbs')} 1RM)`}
                               </Text>
                             </View>
                           </>

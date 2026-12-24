@@ -113,7 +113,7 @@ const buildAnalysisText = (sessions, first, latest, overallDelta) => {
   if (!sessions || sessions.length === 0) return '';
 
   if (sessions.length === 1) {
-    return `1ère séance de référence : ${latest.maxWeight} kg max pour ${latest.totalReps} reps totales (volume : ${latest.totalVolume} kg, 1RM estimé : ${latest.best1RM} kg).`;
+    return `1ère séance de référence : ${latest.maxWeight} lbs max pour ${latest.totalReps} reps totales (volume : ${latest.totalVolume} lbs, 1RM estimé : ${latest.best1RM} lbs).`;
   }
 
   const parts = [];
@@ -126,42 +126,42 @@ const buildAnalysisText = (sessions, first, latest, overallDelta) => {
   // 1. Overall evolution from first to latest session
   if (overallDelta.oneRMDiff > 0.25) {
     parts.push(
-      `Force estimée (1RM) en hausse de ${formatSigned(overallDelta.oneRMDiff, ' kg')} (${formatSigned(oneRMPct, '%')}) depuis la 1ère séance (${first.best1RM} → ${latest.best1RM} kg).`
+      `Force estimée (1RM) en hausse de ${formatSigned(overallDelta.oneRMDiff, ' lbs')} (${formatSigned(oneRMPct, '%')}) depuis la 1ère séance (${first.best1RM} → ${latest.best1RM} lbs).`
     );
   } else if (overallDelta.oneRMDiff < -0.5) {
     parts.push(
-      `Force estimée (1RM) en baisse de ${overallDelta.oneRMDiff} kg (${oneRMPct}%) par rapport à la 1ère séance (${first.best1RM} → ${latest.best1RM} kg).`
+      `Force estimée (1RM) en baisse de ${overallDelta.oneRMDiff} lbs (${oneRMPct}%) par rapport à la 1ère séance (${first.best1RM} → ${latest.best1RM} lbs).`
     );
   } else {
     parts.push(
-      `Force estimée (1RM) stable autour de ${latest.best1RM} kg depuis la 1ère séance.`
+      `Force estimée (1RM) stable autour de ${latest.best1RM} lbs depuis la 1ère séance.`
     );
   }
 
   // 2. Last session vs previous session (weight + reps + volume)
   if (latest.weightDiff > 0 && latest.repsDiff >= 0) {
     parts.push(
-      `Dernière séance : +${latest.weightDiff} kg de charge max avec ${formatSigned(latest.repsDiff, ' reps')} (${formatSigned(latest.volumeDiff, ' kg')} de volume).`
+      `Dernière séance : +${latest.weightDiff} lbs de charge max avec ${formatSigned(latest.repsDiff, ' reps')} (${formatSigned(latest.volumeDiff, ' lbs')} de volume).`
     );
   } else if (latest.weightDiff > 0 && latest.repsDiff < 0) {
     parts.push(
-      `Dernière séance : montée en charge (+${latest.weightDiff} kg) avec ${latest.repsDiff} reps (1RM ${formatSigned(latest.oneRMDiff, ' kg')}).`
+      `Dernière séance : montée en charge (+${latest.weightDiff} lbs) avec ${latest.repsDiff} reps (1RM ${formatSigned(latest.oneRMDiff, ' lbs')}).`
     );
   } else if (latest.weightDiff === 0 && latest.repsDiff > 0) {
     parts.push(
-      `Dernière séance : même charge (${latest.maxWeight} kg) mais +${latest.repsDiff} reps réalisées (+${latest.volumeDiff} kg de volume).`
+      `Dernière séance : même charge (${latest.maxWeight} lbs) mais +${latest.repsDiff} reps réalisées (+${latest.volumeDiff} lbs de volume).`
     );
   } else if (latest.weightDiff < 0 && latest.repsDiff > 0) {
     parts.push(
-      `Dernière séance : charge plus légère (${latest.weightDiff} kg) compensée par +${latest.repsDiff} reps (volume ${formatSigned(latest.volumeDiff, ' kg')}).`
+      `Dernière séance : charge plus légère (${latest.weightDiff} lbs) compensée par +${latest.repsDiff} reps (volume ${formatSigned(latest.volumeDiff, ' lbs')}).`
     );
   } else if (latest.weightDiff === 0 && latest.repsDiff === 0) {
     parts.push(
-      `Dernière séance identique à la précédente (${prev.maxWeight} kg × ${prev.totalReps} reps).`
+      `Dernière séance identique à la précédente (${prev.maxWeight} lbs × ${prev.totalReps} reps).`
     );
   } else {
     parts.push(
-      `Dernière séance : ${formatSigned(latest.weightDiff, ' kg')} sur la charge max et ${formatSigned(latest.repsDiff, ' reps')} (volume ${formatSigned(latest.volumeDiff, ' kg')}).`
+      `Dernière séance : ${formatSigned(latest.weightDiff, ' lbs')} sur la charge max et ${formatSigned(latest.repsDiff, ' reps')} (volume ${formatSigned(latest.volumeDiff, ' lbs')}).`
     );
   }
 

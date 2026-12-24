@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
@@ -11,6 +11,7 @@ export default function HomeScreen() {
   const isFocused = useIsFocused();
   const [savedWorkouts, setSavedWorkouts] = useState([]);
   const [history, setHistory] = useState([]);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (isFocused) {
@@ -34,6 +35,43 @@ export default function HomeScreen() {
     const success = await dbClearHistory();
     if (success) {
       setHistory([]);
+    }
+  };
+
+  const showMessage = (title, message) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.alert) {
+      window.alert(message);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
+  const handleExportWorkouts = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      let workoutsToExport = history;
+      if (workoutsToExport.length === 0) {
+        const fresh = await getHistory();
+        workoutsToExport = [...fresh].reverse();
+        if (workoutsToExport.length > 0) {
+          setHistory(workoutsToExport);
+        }
+      }
+      if (workoutsToExport.length === 0) {
+        showMessage('Export JSON', "Aucun entraînement dans l'historique à exporter.");
+        return;
+      }
+      const res = await exportHistoryToJson(workoutsToExport);
+      if (res.success) {
+        if (res.method === 'download') {
+          showMessage('Export JSON', `Entraînements exportés (${res.filename})`);
+        }
+      } else {
+        showMessage('Erreur', "Erreur lors de l'export JSON.");
+      }
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -83,9 +121,18 @@ export default function HomeScreen() {
       </TouchableOpacity>
 
       <TouchableOpacity 
-        style={[styles.startBtn, { backgroundColor: '#4caf50', marginBottom: 30 }]} 
+        style={[styles.startBtn, { backgroundColor: '#4caf50', marginBottom: 10 }]} 
         onPress={() => navigation.navigate('RandomCardio')}>
         <Text style={[styles.startBtnTxt, {fontSize: 16}]}>🎲 GÉNÉRER UN CARDIO ALÉATOIRE</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity 
+        style={[styles.startBtn, { backgroundColor: '#00796b', marginBottom: 30, opacity: isExporting ? 0.6 : 1 }]} 
+        onPress={handleExportWorkouts}
+        disabled={isExporting}>
+        <Text style={[styles.startBtnTxt, {fontSize: 16}]}>
+          {isExporting ? '⏳ EXPORT EN COURS...' : '📥 EXPORT WORKOUT TO JSON'}
+        </Text>
       </TouchableOpacity>
 
       <Text style={styles.sectionTitle}>Saved Workouts</Text>
@@ -113,13 +160,9 @@ export default function HomeScreen() {
         {history.length > 0 && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
-              style={{ backgroundColor: '#0bc0af', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8 }}
-              onPress={async () => {
-                const res = await exportHistoryToJson(history);
-                if (res.success && typeof window !== 'undefined' && window.alert) {
-                  window.alert(`Historique exporté (${res.filename})`);
-                }
-              }}
+              style={{ backgroundColor: '#0bc0af', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, opacity: isExporting ? 0.6 : 1 }}
+              onPress={handleExportWorkouts}
+              disabled={isExporting}
             >
               <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 13 }}>📥 Export JSON</Text>
             </TouchableOpacity>
@@ -137,7 +180,7 @@ export default function HomeScreen() {
             <View style={styles.historyIcon}><Text>📅</Text></View>
             <View>
               <Text style={styles.historyDate}>{item.date}</Text>
-              <Text style={styles.historyName}>{item.name} - Vol: {item.volume} kg</Text>
+              <Text style={styles.historyName}>{item.name} - Vol: {item.volume} lbs</Text>
             </View>
           </TouchableOpacity>
           <TouchableOpacity 
